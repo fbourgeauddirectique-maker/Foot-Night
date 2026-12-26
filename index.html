@@ -62,9 +62,8 @@ dialog h2{margin:0 0 4px;padding-right:80px}
 .forme{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--trait);padding:9px 0}
 .forme i{display:inline-block;width:25px;line-height:25px;text-align:center;border-radius:5px;font-style:normal;font-size:13px;font-weight:700;margin-left:4px;background:var(--trait)}
 .forme .V{background:#c9f0a8;color:#143}.forme .D{background:var(--rouge);color:#310}
-textarea{width:100%;min-height:96px;background:var(--bg);border:1px solid var(--trait);border-radius:10px;padding:10px;font-size:16px}
-summary{min-height:44px;line-height:44px;cursor:pointer}a{color:var(--jaune)}a.second{color:var(--craie)}
-iframe{display:block;width:100%;height:68vh;border:0;border-radius:12px;background:#fff}
+.video{color:inherit;text-decoration:none}
+.voir{grid-area:1/2/3/3;text-align:center;font-weight:700;font-size:14px;line-height:1.25;background:var(--jaune);color:#17251f;border-radius:10px;padding:7px 12px}
 </style>
 </head>
 <body>
@@ -106,6 +105,8 @@ const jour=d=>{const s=new Date(d).toLocaleDateString('fr-FR',{weekday:'long',da
 const ouvert=m=>['TIMED','SCHEDULED'].includes(m[2])&&new Date(m[1])>new Date();
 const points=p=>p.rh==null?null:p.h===p.rh&&p.a===p.ra?3:Math.sign(p.h-p.a)===Math.sign(p.rh-p.ra)?1:0;
 const pts=n=>n+(n>1?' points':' point');
+/* Recherche YouTube du type : résumé Lens Lorient Ligue 1 26/27 */
+const youtube=(l,m)=>{const d=new Date(m[1]),a=d.getFullYear()%100-(d.getMonth()<6?1:0);return 'https://www.youtube.com/results?search_query='+encodeURIComponent(`résumé ${nom(l,m[5])} ${nom(l,m[6])} ${l.name} ${a}/${a+1}`)};
 const clePronos=()=>exemple?'pronosExemple':'pronos';
 
 /* Le résultat est recopié dans le prono : il survit au changement de saison */
@@ -134,17 +135,14 @@ const vues={
   return `<div class="bilan"><div><b>${tot}</b>${tot>1?'points':'point'}</div><div><b>${ex}</b>${ex>1?'scores exacts':'score exact'}</div><div><b>${f.length}</b>${f.length>1?'matchs joués':'match joué'}</div></div><p class="doux">Toutes compétitions. Score exact : 3 points. Bon résultat : 1 point. Seul le temps réglementaire compte.</p>`
    +(ms.length?parJour(l,ms):'<h2>À pronostiquer</h2><p>Aucun match dans les 10 prochains jours. Choisissez une autre compétition.</p>')
    +(hist.length?`<h2>Mes pronos passés</h2>${hist.map(p=>{const q=points(p);return `<div class="forme"><span>${esc(p.nh)} – ${esc(p.na)}<br><span class="doux">Prono ${p.h}-${p.a}${q==null?', résultat en attente':`, résultat ${p.rh}-${p.ra}`}</span></span><b>${q==null?'':'+'+q}</b></div>`}).join('')}`:'')},
- resumes(){const w=lire('widget',''),l=L(),u=typeof w==='string'?w:'';
-  const cadre=w?.code?`srcdoc="${esc('<meta name="viewport" content="width=device-width"><body style="margin:0">'+w.code)}" sandbox="allow-scripts allow-popups allow-forms allow-presentation"`
-    :`src="${esc(u||'https://www.scorebat.com/embed/'+(VIDEOS[l.code]||VIDEOS.FL1)+'/')}" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation"`;
-  return `<p class="doux">Vidéos ScoreBat. Titres et images peuvent révéler les scores.</p><iframe ${cadre} title="Résumés vidéo ScoreBat${w?'':', '+esc(l.name)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="bouton second" href="https://www.scorebat.com/" target="_blank" rel="noopener">Ouvrir ScoreBat dans Safari</a>`
-  +(w?'<button class="bouton second" data-oublier>Retirer mon widget</button>':`<details><summary>Les vidéos ne s’affichent pas ?</summary><p>Créez un widget vidéo avec votre compte ScoreBat, copiez son code, puis collez-le ici.</p><p><a href="https://www.scorebat.com/football-widgets/docs/" target="_blank" rel="noopener">Guide des widgets ScoreBat</a></p><label for="code" class="doux">Code du widget</label><textarea id="code" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="err" role="alert"></p><button class="bouton second" data-widget>Enregistrer le widget</button></details>`)}
+ resumes(){const l=L(),ms=l.matches.filter(m=>FINI.includes(m[2])&&m[7]!=null&&m[5]&&m[6]).sort((a,b)=>a[1]<b[1]?1:-1);let h='<p class="doux">Les scores sont masqués ici, mais YouTube peut les révéler dans ses titres et ses images.</p>',j='';
+  ms.slice(0,nb).forEach(m=>{const k=jour(m[1]);if(k!==j){h+=`<h2>${k}</h2>`;j=k}h+=`<a class="match video" href="${esc(youtube(l,m))}" target="_blank" rel="noopener">${equipe(l,m[5])}<span class="voir">Voir le<br>résumé</span><span style="grid-area:2/1;min-width:0">${equipe(l,m[6])}</span></a>`});
+  return h+(ms.length?'':'<p>Aucun match terminé pour le moment.</p>')+(ms.length>nb?'<button class="bouton second" data-plus>Voir plus de matchs</button>':'')}
 };
-const VIDEOS={FL1:'competition/france-ligue-1',CL:'league/uefa-champions-league',PL:'competition/england-premier-league',PD:'competition/spain-la-liga',SA:'competition/italy-serie-a',BL1:'competition/germany-bundesliga'};
 const NOMS={classement:'Classements',matchs:'Matchs',pronos:'Mes pronos',resumes:'Résumés'};
 function rendre(){
   $('titre').textContent=NOMS[onglet];
-  $('ligues').style.display=onglet==='resumes'&&lire('widget','')?'none':'';
+  
   $('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}">${esc(l.name)}</button>`).join('');
   $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v.replace('Mes p','P')}</button>`).join('');
   $('vue').innerHTML=vues[onglet]();
@@ -158,22 +156,13 @@ let courant=null;
 function ouvrir(h){$('fiche').innerHTML='<button class="fermer" data-fermer>Fermer</button>'+h;if(!$('fiche').open)$('fiche').showModal();$('fiche').scrollTop=0}
 function ficheMatch(id){const l=L(),m=l.matches.find(m=>m[0]==id);if(!m)return;const p=pronos[id];courant={l,m,h:p?.h??0,a:p?.a??0};
   const pas=(c,t)=>`<div class="pas">${equipe(l,t)}<button data-pas="${c}-" aria-label="Un but de moins, ${esc(nom(l,t))}">−</button><output id="o${c}">${courant[c]}</output><button data-pas="${c}+" aria-label="Un but de plus, ${esc(nom(l,t))}">+</button></div>`;
-  const sc=m[7]!=null&&!ouvert(m)?`<p style="font:700 40px var(--titre)">${m[7]} – ${m[8]}</p>`:'';
+  const sc=m[7]!=null&&!ouvert(m)?`<p style="font:700 40px var(--titre)">${m[7]} – ${m[8]}</p>${FINI.includes(m[2])?`<a class="bouton" href="${esc(youtube(l,m))}" target="_blank" rel="noopener">Voir le résumé sur YouTube</a>`:''}`:'';
   ouvrir(`<h2>${esc(nom(l,m[5]))} – ${esc(nom(l,m[6]))}</h2><p class="doux">${jour(m[1])}${m[2]==='SCHEDULED'?'':' à '+heure(m[1])}${m[3]?`, journée ${m[3]}`:''}</p>${sc}`
    +(ouvert(m)&&m[5]&&m[6]?pas('h',m[5])+pas('a',m[6])+`<button class="bouton" data-valider>${p?'Modifier mon prono':'Enregistrer mon prono'}</button>${p?'<button class="bouton second" data-effacer>Effacer ce prono</button>':''}<p id="err" role="alert"></p>`:p?`<p>Mon prono : <b>${p.h}-${p.a}</b>${points(p)==null?'':', '+pts(points(p))}</p>`:'')
    +(m[5]&&m[6]?`<h2 style="margin-top:14px">Les 5 derniers matchs</h2>${forme(l,m[5])}${forme(l,m[6])}<p class="doux">Dans cette compétition, le plus récent à droite.</p>`:''))}
 function ficheEquipe(id){const l=L(),pro=l.matches.filter(m=>ouvert(m)&&(m[5]==id||m[6]==id)).sort((a,b)=>a[1]<b[1]?-1:1).slice(0,3),r=l.table.flatMap(t=>t[1]).find(r=>r[1]==id);
   const li=m=>`<div class="forme"><span>${esc(nom(l,m[5]))} – ${esc(nom(l,m[6]))}<br><span class="doux">${jour(m[1])}</span></span><b>${m[7]!=null?m[7]+'-'+m[8]:m[2]==='SCHEDULED'?'':heure(m[1])}</b></div>`;
   ouvrir(`<h2>${esc(nom(l,id))}</h2>${r?`<p>${r[3]} V, ${r[4]} N, ${r[5]} D. ${r[6]} buts marqués, ${r[7]} encaissés.</p>`:''}${forme(l,id)}<h2 style="margin-top:16px">Prochains matchs</h2>${pro.map(li).join('')||'<p>Aucun match programmé.</p>'}<h2 style="margin-top:16px">Derniers résultats</h2>${derniers(l,id).map(li).join('')||'<p>Aucun résultat.</p>'}`)}
-
-/* Lien ou iframe ScoreBat : affiché tel quel. Widget en script : isolé dans un cadre sans accès à l'appli */
-function lireWidget(t){
-  const bon=x=>{try{const u=new URL(x.replace(/&amp;/g,'&'),'https://www.scorebat.com');return u.protocol==='https:'&&/(^|\.)scorebat\.com$/.test(u.hostname)?u:null}catch{return null}};
-  t=t.trim();if(/^https:\S+$/.test(t)){const u=bon(t);return u&&!/\.js$/.test(u.pathname)?u.href:null}
-  const doc=new DOMParser().parseFromString(t,'text/html'),f=doc.querySelector('iframe[src]');
-  if(f)return bon(f.getAttribute('src'))?.href||null;
-  const sc=[...doc.querySelectorAll('script[src]')];
-  return sc.length&&sc.every(x=>/^(https:)?\/\//.test(x.getAttribute('src'))&&bon(x.getAttribute('src')))?{code:t}:null}
 
 document.addEventListener('click',e=>{
   if(e.target===$('fiche'))return $('fiche').close();
@@ -192,10 +181,9 @@ document.addEventListener('click',e=>{
     if(!ecrire(clePronos(),pronos)){$('err').textContent='Enregistrement impossible. Vérifiez que Safari n’est pas en navigation privée.';return}
     $('fiche').close();rendre()}
   else if('effacer' in d){delete pronos[courant.m[0]];ecrire(clePronos(),pronos);$('fiche').close();rendre()}
-  else if('widget' in d){const u=lireWidget($('code').value);if(!u){$('err').textContent='Ce code ne contient pas de widget ScoreBat. Copiez-le en entier, puis recommencez.';return}ecrire('widget',u);rendre()}
-  else if('oublier' in d){ecrire('widget','');rendre()}
 });
 
+try{localStorage.removeItem('foot.widget')}catch{}
 let charge=0;
 async function charger(){
   charge=Date.now();let avis='';
@@ -207,7 +195,7 @@ async function charger(){
   $('maj').textContent=D.updated?`Mis à jour ${jour(D.updated).toLowerCase()} à ${heure(D.updated)}`:'';
   $('avis').innerHTML=avis?`<p class="avis">${avis}</p>`:'';rendre();
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-charge>6e5&&!$('fiche').open&&onglet!=='resumes')charger()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-charge>6e5&&!$('fiche').open)charger()});
 if(!NOMS[onglet])onglet='classement';
 charger();
 </script>
