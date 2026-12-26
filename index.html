@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soirée foot">
+<meta name="theme-color" content="#0c2a20">
+<title>Ma soirée foot</title>
+<style>
+:root{--bg:#0c2a20;--bande:#0f3026;--carte:#163c30;--trait:#2b5546;--craie:#f2f7f1;--doux:#a9c4b7;--jaune:#ffd93b;--rouge:#ff8d7a;--titre:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--craie);font:16px/1.4 -apple-system,system-ui,sans-serif;background:repeating-linear-gradient(180deg,var(--bg) 0 90px,var(--bande) 90px 180px);min-height:100vh;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+header,main{max-width:640px;margin:auto;padding:0 16px}
+h1{font:700 32px/1.1 var(--titre);margin:18px 0 2px}
+h2{font:700 21px/1.2 var(--titre);margin:24px 0 8px}
+p{margin:8px 0}
+.doux{color:var(--doux);font-size:14px}
+.avis{border-left:4px solid var(--jaune);padding:4px 12px;margin:14px 0;font-size:15px}
+.ligues{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 4px;padding:3px 16px;scrollbar-width:none}
+.ligues::-webkit-scrollbar{display:none}
+.ligues button,.bascule button{flex:none;min-height:44px;padding:0 15px;border:1px solid var(--trait);border-radius:22px;background:var(--carte)}
+.ligues [aria-pressed=true],.bascule [aria-pressed=true]{background:var(--craie);color:var(--bg);border-color:var(--craie);font-weight:600}
+.bascule{display:flex;gap:8px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:400;font-size:13px;color:var(--doux);padding:6px 3px;text-align:right}
+td{border-top:1px solid var(--trait);padding:0 3px;text-align:right;height:48px}
+th:nth-child(2),td:nth-child(2){text-align:left;width:100%}
+td:last-child{font-weight:700;font-size:18px}
+td button{all:unset;cursor:pointer;display:flex;align-items:center;gap:9px;min-height:48px;width:100%}
+td button:focus-visible{outline:3px solid var(--jaune)}
+.logo{width:26px;height:26px;flex:none;object-fit:contain}
+span.logo{display:grid;place-items:center;border-radius:50%;background:var(--trait);font-size:10px;font-weight:700}
+.match{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;text-align:left;background:none;border:0;border-top:1px solid var(--trait);padding:10px 0;min-height:64px}
+.eq{display:flex;align-items:center;gap:9px;min-height:30px;min-width:0}
+.score{font:700 21px/30px var(--titre);text-align:right;font-variant-numeric:tabular-nums}
+.heure{grid-row:1/3;grid-column:2;text-align:right}
+.heure b{font:700 21px var(--titre);display:block}
+.pied{grid-column:1/3;font-size:14px;color:var(--doux)}
+.pied b{color:var(--jaune)}
+.live{color:var(--rouge)}
+.bilan{display:flex;gap:28px;margin:16px 0}
+.bilan b{display:block;font:700 44px/1 var(--titre);color:var(--jaune)}
+.bouton{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--jaune);color:#17251f;font-weight:700;margin:12px 0;text-align:center;text-decoration:none;line-height:50px}
+.second{background:none;color:var(--craie);border:1px solid var(--trait);font-weight:400}
+nav{position:fixed;inset:auto 0 0;background:#081f17;border-top:1px solid var(--trait);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:160px;min-height:62px;background:none;border:0;border-top:3px solid transparent;font-size:14px;color:var(--doux)}
+nav [aria-current=page]{color:var(--craie);border-color:var(--jaune);font-weight:600}
+dialog{width:100%;max-width:640px;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--carte);color:var(--craie);padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 4px;padding-right:80px}
+.fermer{position:absolute;right:10px;top:8px;min-height:44px;padding:0 10px;background:none;border:0;color:var(--jaune)}
+.pas{display:flex;align-items:center;gap:10px;margin:12px 0}
+.pas .eq{flex:1}
+.pas button{width:48px;height:48px;border-radius:12px;border:1px solid var(--trait);background:var(--bg);font-size:24px}
+.pas output{width:34px;text-align:center;font:700 34px/1 var(--titre)}
+.forme{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--trait);padding:9px 0}
+.forme i{display:inline-block;width:25px;line-height:25px;text-align:center;border-radius:5px;font-style:normal;font-size:13px;font-weight:700;margin-left:4px;background:var(--trait)}
+.forme .V{background:#c9f0a8;color:#143}.forme .D{background:var(--rouge);color:#310}
+textarea{width:100%;min-height:96px;background:var(--bg);border:1px solid var(--trait);border-radius:10px;padding:10px;font-size:16px}
+iframe{width:100%;height:75vh;border:0;border-radius:12px;background:#fff}
+</style>
+</head>
+<body>
+<header><h1 id="titre"></h1><div class="doux" id="maj"></div><div id="avis"></div><div class="ligues" id="ligues" aria-label="Compétition"></div></header>
+<main id="vue"></main>
+<nav id="nav" aria-label="Rubriques"></nav>
+<dialog id="fiche"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('foot.'+k))??d}catch{return d}};
+const ecrire=(k,v)=>{try{localStorage.setItem('foot.'+k,JSON.stringify(v));return true}catch{return false}};
+const FINI=['FINISHED','AWARDED'],DIRECT=['IN_PLAY','PAUSED'],ANNULE={POSTPONED:'Reporté',CANCELLED:'Annulé',SUSPENDED:'Interrompu'};
+let D,exemple=false,onglet=lire('onglet','classement'),ligue=lire('ligue','FL1'),sens='avenir',nb=20,pronos={};
+
+/* Données d'exemple : clubs et scores inventés */
+function donneesExemple(){
+  let g=7;const al=n=>(g=g*16807%2147483647)%n;
+  const villes=['Port-Clair','Valmont','Rochebrune','Sainte-Aube','Montfleur','Belrive','Castelvent','Hautefort-Mer','Lac-Bleu','Grandval'];
+  return {updated:null,leagues:[['FL1','Ligue 1'],['PL','Premier League'],['CL','Ligue des champions']].map(([code,name],li)=>{
+    const teams={},ids=villes.map((v,i)=>{const id=li*100+i+1;teams[id]=[['FC ','AS ','Olympique '][(i+li)%3]+v,''];return id}),matches=[],n=ids.length;
+    const base=new Date();base.setHours(20,45,0,0);
+    for(let j=0;j<18;j++){const r=[ids[0],...ids.slice(1).map((_,k)=>ids[1+(k+j)%(n-1)])];
+      for(let k=0;k<n/2;k++){let a=r[k],b=r[n-1-k];if((j+k)%2)[a,b]=[b,a];if(j>8)[a,b]=[b,a];
+        const d=new Date(base);d.setDate(d.getDate()+(j-10)*7+1+k%2);const f=d<new Date();
+        matches.push([li*1000+j*10+k+1,d.toISOString(),f?'FINISHED':'TIMED',j+1,'',a,b,f?al(4):null,f?al(3):null])}}
+    const t={};ids.forEach(i=>t[i]=[0,i,0,0,0,0,0,0,0]);
+    matches.filter(m=>FINI.includes(m[2])).forEach(m=>[[m[5],m[7],m[8]],[m[6],m[8],m[7]]].forEach(([i,p,c])=>{const x=t[i];x[2]++;x[p>c?3:p==c?4:5]++;x[6]+=p;x[7]+=c;x[8]+=p>c?3:p==c?1:0}));
+    const rows=Object.values(t).sort((a,b)=>b[8]-a[8]||(b[6]-b[7])-(a[6]-a[7])||b[6]-a[6]);rows.forEach((r,i)=>r[0]=i+1);
+    return {code,name,teams,table:[['',rows]],matches}})};
+}
+
+const L=()=>D.leagues.find(l=>l.code===ligue)||D.leagues[0];
+const nom=(l,id)=>l.teams[id]?.[0]||'À déterminer';
+function logo(l,id){const t=l.teams[id];return t?.[1]&&/^https:/.test(t[1])?`<img class="logo" src="${esc(t[1])}" alt="" loading="lazy">`:`<span class="logo" aria-hidden="true">${esc(t?t[0].split(' ').pop().slice(0,3).toUpperCase():'?')}</span>`}
+const equipe=(l,id)=>`<span class="eq">${logo(l,id)}<span>${esc(nom(l,id))}</span></span>`;
+const heure=d=>new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const jour=d=>{const s=new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+const ouvert=m=>['TIMED','SCHEDULED'].includes(m[2])&&new Date(m[1])>new Date();
+const points=p=>p.rh==null?null:p.h===p.rh&&p.a===p.ra?3:Math.sign(p.h-p.a)===Math.sign(p.rh-p.ra)?1:0;
+const pts=n=>n+(n>1?' points':' point');
+const clePronos=()=>exemple?'pronosExemple':'pronos';
+
+/* Le résultat est recopié dans le prono : il survit au changement de saison */
+function solder(){let c=false;D.leagues.forEach(l=>l.matches.forEach(m=>{const p=pronos[m[0]];if(!p)return;
+  if(p.d!==m[1]){p.d=m[1];c=true}
+  if(FINI.includes(m[2])&&m[7]!=null&&(p.rh!==m[7]||p.ra!==m[8])){p.rh=m[7];p.ra=m[8];c=true}}));if(c)ecrire(clePronos(),pronos)}
+
+function ligneMatch(l,m){
+  const p=pronos[m[0]],joue=m[7]!=null&&(FINI.includes(m[2])||DIRECT.includes(m[2]));let pied='';
+  if(DIRECT.includes(m[2]))pied='<span class="live">En cours, score différé</span> ';
+  if(p){const q=points(p);pied+=`Mon prono : <b>${p.h}-${p.a}</b>${q==null?'':', '+pts(q)}`}
+  const droite=joue?`<span class="score" style="grid-area:1/2">${m[7]}</span><span class="score" style="grid-area:2/2">${m[8]}</span>`
+    :`<span class="heure">${ANNULE[m[2]]?esc(ANNULE[m[2]]):m[2]==='SCHEDULED'?'<span class="doux">Heure à<br>confirmer</span>':`<b>${heure(m[1])}</b>`}</span>`;
+  return `<button class="match" data-match="${m[0]}">${equipe(l,m[5])}${droite}<span style="grid-area:2/1;min-width:0">${equipe(l,m[6])}</span>${pied?`<span class="pied">${pied}</span>`:''}</button>`}
+function parJour(l,ms){let h='',j='';ms.forEach(m=>{const k=jour(m[1]);if(k!==j){h+=`<h2>${k}</h2>`;j=k}h+=ligneMatch(l,m)});return h}
+
+const vues={
+ classement(){const l=L();if(!l.table.length)return '<p>Le classement n’est pas encore disponible pour cette compétition.</p>';
+  return l.table.map(([g,rows])=>`${g?`<h2>${esc(g)}</h2>`:''}<table><thead><tr><th>#</th><th>Équipe</th><th><abbr title="Matchs joués">J</abbr></th><th><abbr title="Différence de buts">Diff</abbr></th><th>Pts</th></tr></thead><tbody>${rows.map(r=>{const d=r[6]-r[7];return `<tr><td>${r[0]}</td><td><button data-equipe="${r[1]}">${logo(l,r[1])}<span>${esc(nom(l,r[1]))}</span></button></td><td>${r[2]}</td><td>${d>0?'+':''}${d}</td><td>${r[8]}</td></tr>`}).join('')}</tbody></table>`).join('')+'<p class="doux">Touchez une équipe pour voir sa forme et ses matchs.</p>'},
+ matchs(){const l=L(),av=sens==='avenir';
+  let ms=l.matches.filter(m=>av?!FINI.includes(m[2])&&m[2]!=='CANCELLED':FINI.includes(m[2])).sort((a,b)=>a[1]<b[1]?-1:1);if(!av)ms.reverse();
+  return `<div class="bascule"><button data-sens="avenir" aria-pressed="${av}">À venir</button><button data-sens="passe" aria-pressed="${!av}">Résultats</button></div>`+(ms.length?parJour(l,ms.slice(0,nb)):'<p>Aucun match pour le moment.</p>')+(ms.length>nb?'<button class="bouton second" data-plus>Voir plus de matchs</button>':'')},
+ pronos(){const l=L(),tous=Object.values(pronos),f=tous.filter(p=>points(p)!=null),tot=f.reduce((s,p)=>s+points(p),0),ex=f.filter(p=>points(p)===3).length;
+  const lim=Date.now()+10*864e5,ms=l.matches.filter(m=>ouvert(m)&&m[5]&&m[6]&&new Date(m[1])<lim).sort((a,b)=>a[1]<b[1]?-1:1);
+  const hist=tous.filter(p=>p.l===l.code&&(points(p)!=null||new Date(p.d)<=new Date())).sort((a,b)=>a.d<b.d?1:-1);
+  return `<div class="bilan"><div><b>${tot}</b>${tot>1?'points':'point'}</div><div><b>${ex}</b>${ex>1?'scores exacts':'score exact'}</div><div><b>${f.length}</b>${f.length>1?'matchs joués':'match joué'}</div></div><p class="doux">Toutes compétitions. Score exact : 3 points. Bon résultat : 1 point. Seul le temps réglementaire compte.</p>`
+   +(ms.length?parJour(l,ms):'<h2>À pronostiquer</h2><p>Aucun match dans les 10 prochains jours. Choisissez une autre compétition.</p>')
+   +(hist.length?`<h2>Mes pronos passés</h2>${hist.map(p=>{const q=points(p);return `<div class="forme"><span>${esc(p.nh)} – ${esc(p.na)}<br><span class="doux">Prono ${p.h}-${p.a}${q==null?', résultat en attente':`, résultat ${p.rh}-${p.ra}`}</span></span><b>${q==null?'':'+'+q}</b></div>`}).join('')}`:'')},
+ resumes(){const u=lire('widget','');
+  return u?`<iframe src="${esc(u)}" title="Résumés vidéo ScoreBat" sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-presentation" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="bouton second" href="https://www.scorebat.com/" target="_blank" rel="noopener">Ouvrir ScoreBat</a><button class="bouton second" data-oublier>Changer de widget</button>`
+  :`<p>Les vidéos viennent de ScoreBat. Attention, titres et images peuvent révéler les scores.</p><a class="bouton" href="https://www.scorebat.com/" target="_blank" rel="noopener">Ouvrir ScoreBat</a><h2>Afficher les vidéos ici</h2><p>Créez un widget vidéo sur ScoreBat, copiez son code, puis collez-le ci-dessous.</p><label for="code" class="doux">Code du widget</label><textarea id="code" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="err" role="alert"></p><button class="bouton second" data-widget>Enregistrer le widget</button>`}
+};
+const NOMS={classement:'Classements',matchs:'Matchs',pronos:'Mes pronos',resumes:'Résumés'};
+function rendre(){
+  $('titre').textContent=NOMS[onglet];
+  $('ligues').hidden=onglet==='resumes';$('ligues').style.display=onglet==='resumes'?'none':'';
+  $('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}">${esc(l.name)}</button>`).join('');
+  $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v.replace('Mes p','P')}</button>`).join('');
+  $('vue').innerHTML=vues[onglet]();
+}
+
+function resultat(m,id){const d=m[5]==id?m[7]-m[8]:m[8]-m[7];return d>0?'V':d?'D':'N'}
+function derniers(l,id){return l.matches.filter(m=>FINI.includes(m[2])&&m[7]!=null&&(m[5]==id||m[6]==id)).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,5)}
+function forme(l,id){const r=l.table.flatMap(t=>t[1]).find(r=>r[1]==id),d=derniers(l,id).reverse();
+  return `<div class="forme"><span>${esc(nom(l,id))}<br><span class="doux">${r?`${r[0]}${r[0]===1?'er':'e'}, ${pts(r[8])}`:'Non classé'}</span></span><span style="white-space:nowrap">${d.map(m=>{const x=resultat(m,id);return `<i class="${x}">${x}</i>`}).join('')||'<span class="doux">Pas de match</span>'}</span></div>`}
+let courant=null;
+function ouvrir(h){$('fiche').innerHTML='<button class="fermer" data-fermer>Fermer</button>'+h;if(!$('fiche').open)$('fiche').showModal();$('fiche').scrollTop=0}
+function ficheMatch(id){const l=L(),m=l.matches.find(m=>m[0]==id);if(!m)return;const p=pronos[id];courant={l,m,h:p?.h??0,a:p?.a??0};
+  const pas=(c,t)=>`<div class="pas">${equipe(l,t)}<button data-pas="${c}-" aria-label="Un but de moins, ${esc(nom(l,t))}">−</button><output id="o${c}">${courant[c]}</output><button data-pas="${c}+" aria-label="Un but de plus, ${esc(nom(l,t))}">+</button></div>`;
+  const sc=m[7]!=null&&!ouvert(m)?`<p style="font:700 40px var(--titre)">${m[7]} – ${m[8]}</p>`:'';
+  ouvrir(`<h2>${esc(nom(l,m[5]))} – ${esc(nom(l,m[6]))}</h2><p class="doux">${jour(m[1])}${m[2]==='SCHEDULED'?'':' à '+heure(m[1])}${m[3]?`, journée ${m[3]}`:''}</p>${sc}`
+   +(ouvert(m)&&m[5]&&m[6]?pas('h',m[5])+pas('a',m[6])+`<button class="bouton" data-valider>${p?'Modifier mon prono':'Enregistrer mon prono'}</button>${p?'<button class="bouton second" data-effacer>Effacer ce prono</button>':''}<p id="err" role="alert"></p>`:p?`<p>Mon prono : <b>${p.h}-${p.a}</b>${points(p)==null?'':', '+pts(points(p))}</p>`:'')
+   +(m[5]&&m[6]?`<h2 style="margin-top:14px">Les 5 derniers matchs</h2>${forme(l,m[5])}${forme(l,m[6])}<p class="doux">Dans cette compétition, le plus récent à droite.</p>`:''))}
+function ficheEquipe(id){const l=L(),pro=l.matches.filter(m=>ouvert(m)&&(m[5]==id||m[6]==id)).sort((a,b)=>a[1]<b[1]?-1:1).slice(0,3),r=l.table.flatMap(t=>t[1]).find(r=>r[1]==id);
+  const li=m=>`<div class="forme"><span>${esc(nom(l,m[5]))} – ${esc(nom(l,m[6]))}<br><span class="doux">${jour(m[1])}</span></span><b>${m[7]!=null?m[7]+'-'+m[8]:m[2]==='SCHEDULED'?'':heure(m[1])}</b></div>`;
+  ouvrir(`<h2>${esc(nom(l,id))}</h2>${r?`<p>${r[3]} V, ${r[4]} N, ${r[5]} D. ${r[6]} buts marqués, ${r[7]} encaissés.</p>`:''}${forme(l,id)}<h2 style="margin-top:16px">Prochains matchs</h2>${pro.map(li).join('')||'<p>Aucun match programmé.</p>'}<h2 style="margin-top:16px">Derniers résultats</h2>${derniers(l,id).map(li).join('')||'<p>Aucun résultat.</p>'}`)}
+
+function lienWidget(t){const src=t.match(/src\s*=\s*["']([^"']*\/embed\/[^"']*)["']/i)?.[1]||t.trim();
+  try{const u=new URL(src.replace(/&amp;/g,'&'));return u.protocol==='https:'&&/(^|\.)scorebat\.com$/.test(u.hostname)&&!/\.js$/.test(u.pathname)?u.href:null}catch{return null}}
+
+document.addEventListener('click',e=>{
+  if(e.target===$('fiche'))return $('fiche').close();
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.onglet){onglet=d.onglet;nb=20;ecrire('onglet',onglet);rendre();scrollTo(0,0)}
+  else if(d.ligue){ligue=d.ligue;nb=20;ecrire('ligue',ligue);const x=$('ligues').scrollLeft;rendre();$('ligues').scrollLeft=x}
+  else if(d.sens){sens=d.sens;nb=20;rendre()}
+  else if('plus' in d){nb+=20;rendre()}
+  else if(d.match)ficheMatch(d.match)
+  else if(d.equipe)ficheEquipe(d.equipe)
+  else if('fermer' in d)$('fiche').close()
+  else if(d.pas){const c=d.pas[0];courant[c]=Math.max(0,Math.min(15,courant[c]+(d.pas[1]==='+'?1:-1)));$('o'+c).textContent=courant[c]}
+  else if('valider' in d){const{l,m,h,a}=courant;
+    if(!ouvert(m)){$('err').textContent='Le match a commencé, le prono est fermé.';return}
+    pronos[m[0]]={h,a,l:l.code,d:m[1],nh:nom(l,m[5]),na:nom(l,m[6])};
+    if(!ecrire(clePronos(),pronos)){$('err').textContent='Enregistrement impossible. Vérifiez que Safari n’est pas en navigation privée.';return}
+    $('fiche').close();rendre()}
+  else if('effacer' in d){delete pronos[courant.m[0]];ecrire(clePronos(),pronos);$('fiche').close();rendre()}
+  else if('widget' in d){const u=lienWidget($('code').value);if(!u){$('err').textContent='Ce code ne contient pas de widget ScoreBat. Copiez-le en entier, puis recommencez.';return}ecrire('widget',u);rendre()}
+  else if('oublier' in d){ecrire('widget','');rendre()}
+});
+
+let charge=0;
+async function charger(){
+  charge=Date.now();let avis='';
+  try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(r.status===404)throw 'absent';if(!r.ok)throw 'panne';const j=await r.json();if(!j.leagues?.length)throw 'panne';D=j;exemple=false;ecrire('cache',j)}
+  catch(x){const c=lire('cache',null);
+    if(c){D=c;exemple=false;avis='Pas de connexion aux données. Voici les dernières enregistrées.'}
+    else{D=donneesExemple();exemple=true;avis=x==='absent'||location.protocol!=='https:'?'Données d’exemple : clubs et scores inventés. Les vraies données arriveront une fois le jeton ajouté dans GitHub.':'Données momentanément indisponibles. Clubs et scores affichés sont inventés.'}}
+  pronos=lire(clePronos(),{});solder();
+  $('maj').textContent=D.updated?`Mis à jour ${jour(D.updated).toLowerCase()} à ${heure(D.updated)}`:'';
+  $('avis').innerHTML=avis?`<p class="avis">${avis}</p>`:'';rendre();
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-charge>6e5&&!$('fiche').open&&onglet!=='resumes')charger()});
+if(!NOMS[onglet])onglet='classement';
+charger();
+</script>
+</body>
+</html>
