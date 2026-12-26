@@ -65,19 +65,18 @@ dialog h2{margin:0 0 4px;padding-right:80px}
 .video{color:inherit;text-decoration:none}
 .voir{grid-area:1/2/3/3;text-align:center;font-weight:700;font-size:14px;line-height:1.25;background:var(--jaune);color:#17251f;border-radius:10px;padding:7px 12px}
 /* Drapeaux : --d dégradé, --e encre des noms, --s fond et --t encre du score, --h encre du haut, --p petite bande */
-.f0{--d:90deg,#1b3a93 0 37%,#fff 46% 54%,#c4162a 63%;--p:#1b3a93,#fff,#c4162a;--h:#fff;--e:#fff;--s:#fff;--t:#16181d;--b:90deg,#1b3a93 0 50%,#fff 66% 72%,#c4162a 86%}
-.f1{--d:120deg,#0b1440,#3a1c71 50%,#6e4fc4;--p:#0b1440,#3a1c71,#8f76da;--h:#fff;--e:#fff;--s:none;--t:#fff;--b:120deg,#0b1440,#3a1c71 50%,#6e4fc4}
-.f2{--d:90deg,#fff 0 37%,#c4162a 46% 54%,#fff 63%;--p:#fff,#c4162a,#fff;--h:#16181d;--e:#16181d;--s:#c4162a;--t:#fff;--b:90deg,#fff 0 54%,#c4162a 66% 76%,#fff 88%}
-.f3{--d:180deg,#b3122a 0 21%,#ffc81f 29% 66%,#b3122a 78%;--p:#b3122a,#ffc81f,#b3122a;--h:#fff;--e:#16181d;--s:none;--t:#16181d;--b:180deg,#b3122a 0 10%,#ffc81f 26% 74%,#b3122a 90%}
-.f4{--d:90deg,#0b6b3a 0 37%,#fff 46% 54%,#c4162a 63%;--p:#0b6b3a,#fff,#c4162a;--h:#fff;--e:#fff;--s:#fff;--t:#16181d;--b:90deg,#0b6b3a 0 50%,#fff 66% 72%,#c4162a 86%}
-.f5{--d:180deg,#141414 0 21%,#c4162a 29% 66%,#ffc81f 80%;--p:#141414,#c4162a,#ffc81f;--h:#fff;--e:#fff;--s:none;--t:#fff;--b:180deg,#141414 0 10%,#c4162a 26% 74%,#ffc81f 90%}
+.f0{--d:90deg,#1b3a93 0 37%,#fff 46% 54%,#c4162a 63%;--p:#1b3a93,#fff,#c4162a;--h:#fff;--e:#fff;--s:#fff;--t:#16181d}
+.f1{--d:120deg,#0b1440,#3a1c71 50%,#6e4fc4;--p:#0b1440,#3a1c71,#8f76da;--h:#fff;--e:#fff;--s:none;--t:#fff}
+.f2{--d:90deg,#fff 0 37%,#c4162a 46% 54%,#fff 63%;--p:#fff,#c4162a,#fff;--h:#16181d;--e:#16181d;--s:#c4162a;--t:#fff}
+.f3{--d:180deg,#b3122a 0 21%,#ffc81f 29% 66%,#b3122a 78%;--p:#b3122a,#ffc81f,#b3122a;--h:#fff;--e:#16181d;--s:none;--t:#16181d}
+.f4{--d:90deg,#0b6b3a 0 37%,#fff 46% 54%,#c4162a 63%;--p:#0b6b3a,#fff,#c4162a;--h:#fff;--e:#fff;--s:#fff;--t:#16181d}
+.f5{--d:180deg,#141414 0 21%,#c4162a 29% 66%,#ffc81f 80%;--p:#141414,#c4162a,#ffc81f;--h:#fff;--e:#fff;--s:none;--t:#fff}
 .carte{margin:14px 0;border-radius:14px;overflow:hidden;background:var(--carte);border:1px solid var(--trait)}
 .tete{background:linear-gradient(var(--d));padding:9px 12px 12px}
 .haut{display:flex;justify-content:space-between;font-size:13px;font-weight:600;line-height:20px;color:var(--h)}
 .face{display:grid;grid-template-columns:minmax(0,1fr) 27% minmax(0,1fr);align-items:center;min-height:52px;margin:8px 0 10px;font-size:15px;font-weight:600;line-height:1.2;color:var(--e)}
 .face>:last-child{text-align:right}
 .face b{justify-self:center;font:700 33px/42px var(--titre);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 9px;border-radius:9px;background:var(--s);color:var(--t)}
-.bandeau{background:linear-gradient(var(--b));color:var(--e);border-radius:12px;margin:12px 0 4px;padding:0 16px;font:700 23px/56px var(--titre)}
 .puce{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:linear-gradient(90deg,var(--p));border:1px solid #ffffff8c}
 [aria-pressed=true] .puce{border-color:#16181d80}
 .f3.puce,.f5.puce{background:linear-gradient(180deg,var(--p))}
@@ -88,10 +87,30 @@ dialog h2{margin:0 0 4px;padding-right:80px}
 .buts{list-style:none;margin:0;padding:9px 12px 10px;font-size:15px}
 .buts li{padding:3px 0}
 .buts b{display:inline-block;min-width:44px}
+/* Page d'un championnat : drapeau entier assombri et fixe, vif seulement en haut */
+#fond,#vif{display:none;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+body.pays{background:#0a0e14;--carte:#1a2029;--trait:#ffffff3d;--doux:#c9d0d9;--bg:#0b0f15}
+.pays #fond,.pays #vif{display:block;background:linear-gradient(var(--g))}
+.pays #fond{position:fixed;background:linear-gradient(#090d14cf,#090d14cf),linear-gradient(var(--g))}
+.pays #vif{position:absolute;-webkit-mask-image:linear-gradient(#000 calc(86px + env(safe-area-inset-top)),transparent calc(152px + env(safe-area-inset-top)));mask-image:linear-gradient(#000 calc(86px + env(safe-area-inset-top)),transparent calc(152px + env(safe-area-inset-top)))}
+/* Heure et batterie de l'iPhone toujours lisibles, même sur du blanc */
+.pays #vif::before{content:"";position:absolute;inset:0 0 auto;height:env(safe-area-inset-top);background:#090d14b3}
+.pays nav{background:#0a0e14}
+.pays h1{font-size:30px}
+.pays h1,.pays #sous{color:var(--h)}
+#sous{font-size:15px;font-weight:600}
+.pays #maj{margin-top:10px}
+.f0{--g:90deg,#1b3a93 0 54%,#fff 65% 71%,#c4162a 84%}
+.f1{--g:140deg,#0b1440,#3a1c71 50%,#6e4fc4}
+.f2{--g:90deg,#fff 0 62%,#c4162a 71% 79%,#fff 88%}
+.f3{--g:180deg,#b3122a 0 24%,#ffc81f 38% 62%,#b3122a 78%}
+.f4{--g:90deg,#0b6b3a 0 54%,#fff 65% 71%,#c4162a 84%}
+.f5{--g:180deg,#141414 0 24%,#c4162a 38% 62%,#ffc81f 82%}
 </style>
 </head>
 <body>
-<header><h1 id="titre"></h1><div class="doux" id="maj"></div><div id="avis"></div><div class="ligues" id="ligues" aria-label="Compétition"></div><div id="bandeau"></div></header>
+<div id="fond"></div><div id="vif"></div>
+<header><h1 id="titre"></h1><div id="sous"></div><div class="ligues" id="ligues" aria-label="Compétition"></div><div class="doux" id="maj"></div><div id="avis"></div></header>
 <main id="vue"></main>
 <nav id="nav" aria-label="Rubriques"></nav>
 <dialog id="fiche"></dialog>
@@ -195,11 +214,9 @@ const vues={
 const CODES=['FL1','CL','PL','PD','SA','BL1'];
 const NOMS={direct:'Direct',classement:'Classements',matchs:'Matchs',pronos:'Mes pronos',resumes:'Résumés'};
 function rendre(){
-  $('titre').textContent=NOMS[onglet];
-  const di=onglet==='direct';$('ligues').style.display=di?'none':'';$('avis').style.display=di?'none':'';
+  const di=onglet==='direct';document.body.className=di?'':'pays f'+CODES.indexOf(L().code);document.querySelector('meta[name=theme-color]').content=di?'#0c2a20':'#0a0e14';$('titre').textContent=di?NOMS.direct:L().name;$('sous').textContent=di?'':NOMS[onglet];$('ligues').style.display=di?'none':'';$('avis').style.display=di?'none':'';
   $('maj').textContent=di?(dirVu?'Actualisé à '+heure(dirVu)+', chaque minute en match':''):D.updated?`Mis à jour ${jour(D.updated).toLowerCase()} à ${heure(D.updated)}`:'';
   $('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}"><i class="puce f${CODES.indexOf(l.code)}"></i>${esc(l.name)}</button>`).join('');
-  $('bandeau').innerHTML=di?'':`<div class="bandeau f${CODES.indexOf(L().code)}">${esc(L().name)}</div>`;
   $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v.replace('Mes p','P')}</button>`).join('');
   $('vue').innerHTML=vues[onglet]();
 }
