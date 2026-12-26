@@ -60,24 +60,38 @@ dialog h2{margin:0 0 4px;padding-right:80px}
 .pas button{width:48px;height:48px;border-radius:12px;border:1px solid var(--trait);background:var(--bg);font-size:24px}
 .pas output{width:34px;text-align:center;font:700 34px/1 var(--titre)}
 .forme{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--trait);padding:9px 0}
-.forme i{display:inline-block;width:25px;line-height:25px;text-align:center;border-radius:5px;font-style:normal;font-size:13px;font-weight:700;margin-left:4px;background:var(--trait)}
+.forme i[class]{display:inline-block;width:25px;line-height:25px;text-align:center;border-radius:5px;font-style:normal;font-size:13px;font-weight:700;margin-left:4px;background:var(--trait)}
 .forme .V{background:#c9f0a8;color:#143}.forme .D{background:var(--rouge);color:#310}
 .video{color:inherit;text-decoration:none}
 .voir{grid-area:1/2/3/3;text-align:center;font-weight:700;font-size:14px;line-height:1.25;background:var(--jaune);color:#17251f;border-radius:10px;padding:7px 12px}
-.carte{border-top:1px solid var(--trait);padding:14px 0}
-.face{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:4px 0 10px;font-weight:600}
+/* Drapeaux : --d dégradé, --e encre des noms, --s fond et --t encre du score, --h encre du haut, --p petite bande */
+.f0{--d:90deg,#1b3a93 0 37%,#fff 46% 54%,#c4162a 63%;--p:#1b3a93,#fff,#c4162a;--h:#fff;--e:#fff;--s:#fff;--t:#16181d;--b:90deg,#1b3a93 0 50%,#fff 66% 72%,#c4162a 86%}
+.f1{--d:120deg,#0b1440,#3a1c71 50%,#6e4fc4;--p:#0b1440,#3a1c71,#8f76da;--h:#fff;--e:#fff;--s:none;--t:#fff;--b:120deg,#0b1440,#3a1c71 50%,#6e4fc4}
+.f2{--d:90deg,#fff 0 37%,#c4162a 46% 54%,#fff 63%;--p:#fff,#c4162a,#fff;--h:#16181d;--e:#16181d;--s:#c4162a;--t:#fff;--b:90deg,#fff 0 54%,#c4162a 66% 76%,#fff 88%}
+.f3{--d:180deg,#b3122a 0 21%,#ffc81f 29% 66%,#b3122a 78%;--p:#b3122a,#ffc81f,#b3122a;--h:#fff;--e:#16181d;--s:none;--t:#16181d;--b:180deg,#b3122a 0 10%,#ffc81f 26% 74%,#b3122a 90%}
+.f4{--d:90deg,#0b6b3a 0 37%,#fff 46% 54%,#c4162a 63%;--p:#0b6b3a,#fff,#c4162a;--h:#fff;--e:#fff;--s:#fff;--t:#16181d;--b:90deg,#0b6b3a 0 50%,#fff 66% 72%,#c4162a 86%}
+.f5{--d:180deg,#141414 0 21%,#c4162a 29% 66%,#ffc81f 80%;--p:#141414,#c4162a,#ffc81f;--h:#fff;--e:#fff;--s:none;--t:#fff;--b:180deg,#141414 0 10%,#c4162a 26% 74%,#ffc81f 90%}
+.carte{margin:14px 0;border-radius:14px;overflow:hidden;background:var(--carte);border:1px solid var(--trait)}
+.tete{background:linear-gradient(var(--d));padding:9px 12px 12px}
+.haut{display:flex;justify-content:space-between;font-size:13px;font-weight:600;line-height:20px;color:var(--h)}
+.face{display:grid;grid-template-columns:minmax(0,1fr) 27% minmax(0,1fr);align-items:center;min-height:52px;margin:8px 0 10px;font-size:15px;font-weight:600;line-height:1.2;color:var(--e)}
 .face>:last-child{text-align:right}
-.face b{font:700 40px/1 var(--titre);font-variant-numeric:tabular-nums;white-space:nowrap}
+.face b{justify-self:center;font:700 33px/42px var(--titre);font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 9px;border-radius:9px;background:var(--s);color:var(--t)}
+.bandeau{background:linear-gradient(var(--b));color:var(--e);border-radius:12px;margin:12px 0 4px;padding:0 16px;font:700 23px/56px var(--titre)}
+.puce{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px;background:linear-gradient(90deg,var(--p));border:1px solid #ffffff8c}
+[aria-pressed=true] .puce{border-color:#16181d80}
+.f3.puce,.f5.puce{background:linear-gradient(180deg,var(--p))}
+.rang{border-left:0;position:relative;padding-left:16px!important}
+.rang>i{position:absolute;left:0;top:9px;bottom:9px;width:5px;border-radius:3px;margin:0;background:linear-gradient(180deg,var(--p))}
 .pt{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--craie);margin-right:7px}.pt.x{background:var(--jaune)}
-.face .pt.x{margin:0 0 0 7px}
-.carte svg{display:block;width:100%;border-radius:8px}
-.buts{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+.carte svg{display:block;width:100%;border-radius:7px}
+.buts{list-style:none;margin:0;padding:9px 12px 10px;font-size:15px}
 .buts li{padding:3px 0}
 .buts b{display:inline-block;min-width:44px}
 </style>
 </head>
 <body>
-<header><h1 id="titre"></h1><div class="doux" id="maj"></div><div id="avis"></div><div class="ligues" id="ligues" aria-label="Compétition"></div></header>
+<header><h1 id="titre"></h1><div class="doux" id="maj"></div><div id="avis"></div><div class="ligues" id="ligues" aria-label="Compétition"></div><div id="bandeau"></div></header>
 <main id="vue"></main>
 <nav id="nav" aria-label="Rubriques"></nav>
 <dialog id="fiche"></dialog>
@@ -153,8 +167,8 @@ async function chargerDirect(){
 let dirVu=0;
 function terrain(m){const fin=m.per>2||m.min>105?120:90,p=m.st===2?1:m.txt==='Mi-temps'?45/fin:Math.min(m.min/fin,1),l='fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"';
   return `<svg viewBox="0 0 320 44" role="img" aria-label="Terrain : chaque but est placé à sa minute"><rect width="320" height="44" fill="#146b49"/><rect width="${320*p}" height="44" fill="#25946a"/><path d="M160 0V44M-1 10H18V34H-1M321 10H302V34H321" ${l}/><circle cx="160" cy="22" r="10" ${l}/>${m.g.map(b=>`<circle cx="${Math.max(8,Math.min(312,b.m/fin*320))}" cy="${b.x?32:12}" r="5.5" fill="${b.x?'#ffd93b':'#f2f7f1'}"/>`).join('')}</svg>`}
-const carte=m=>`<div class="carte"><div class="doux">${m.st===1?`<b class="live">${m.txt}</b> · `:m.st===2?'Terminé · ':''}${COMP[m.lg][1]}</div><div class="face"><span><i class="pt"></i>${esc(m.h)}</span><b>${m.hs} – ${m.as}</b><span>${esc(m.a)}<i class="pt x"></i></span></div>${terrain(m)}${m.g.length?`<ul class="buts">${m.g.map(b=>`<li><b>${esc(b.m2)}e</b><i class="pt${b.x?' x':''}"></i>${esc(b.q)}</li>`).join('')}</ul>`:''}</div>`;
-const avenir=m=>`<div class="forme"><span>${esc(m.h)} – ${esc(m.a)}<br><span class="doux">${COMP[m.lg][1]}</span></span><b>${m.st===3?'Reporté':heure(m.t)}</b></div>`;
+const carte=m=>`<div class="carte f${m.lg}"><div class="tete"><div class="haut"><span>${COMP[m.lg][1]}</span><span>${m.st===1?m.txt:'Terminé'}</span></div><div class="face"><span>${esc(m.h)}</span><b>${m.hs} – ${m.as}</b><span>${esc(m.a)}</span></div>${terrain(m)}</div>${m.g.length?`<ul class="buts">${m.g.map(b=>`<li><b>${esc(b.m2)}e</b><i class="pt${b.x?' x':''}"></i>${esc(b.q)} <span class="doux">${esc(b.x?m.a:m.h)}</span></li>`).join('')}</ul>`:''}</div>`;
+const avenir=m=>`<div class="forme rang f${m.lg}"><i></i><span>${esc(m.h)} – ${esc(m.a)}<br><span class="doux">${COMP[m.lg][1]}</span></span><b>${m.st===3?'Reporté':heure(m.t)}</b></div>`;
 
 const vues={
  direct(){const n=Date.now(),t=Object.values(dir).flat().sort((a,b)=>a.t-b.t||a.lg-b.lg),av=t.filter(m=>m.t>n-108e5&&(m.st===0||m.st===3)),live=t.filter(m=>m.st===1),fini=t.filter(m=>m.st===2&&n-m.t<432e5).reverse();
@@ -178,12 +192,14 @@ const vues={
   ms.slice(0,nb).forEach(m=>{const k=jour(m[1]);if(k!==j){h+=`<h2>${k}</h2>`;j=k}h+=`<a class="match video" href="${esc(youtube(l,m))}" target="_blank" rel="noopener">${equipe(l,m[5])}<span class="voir">Voir le<br>résumé</span><span style="grid-area:2/1;min-width:0">${equipe(l,m[6])}</span></a>`});
   return h+(ms.length?'':'<p>Aucun match terminé pour le moment.</p>')+(ms.length>nb?'<button class="bouton second" data-plus>Voir plus de matchs</button>':'')}
 };
+const CODES=['FL1','CL','PL','PD','SA','BL1'];
 const NOMS={direct:'Direct',classement:'Classements',matchs:'Matchs',pronos:'Mes pronos',resumes:'Résumés'};
 function rendre(){
   $('titre').textContent=NOMS[onglet];
   const di=onglet==='direct';$('ligues').style.display=di?'none':'';$('avis').style.display=di?'none':'';
   $('maj').textContent=di?(dirVu?'Actualisé à '+heure(dirVu)+', chaque minute en match':''):D.updated?`Mis à jour ${jour(D.updated).toLowerCase()} à ${heure(D.updated)}`:'';
-  $('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}">${esc(l.name)}</button>`).join('');
+  $('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}"><i class="puce f${CODES.indexOf(l.code)}"></i>${esc(l.name)}</button>`).join('');
+  $('bandeau').innerHTML=di?'':`<div class="bandeau f${CODES.indexOf(L().code)}">${esc(L().name)}</div>`;
   $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v.replace('Mes p','P')}</button>`).join('');
   $('vue').innerHTML=vues[onglet]();
 }
