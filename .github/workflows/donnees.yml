@@ -1,0 +1,81 @@
+name: Donnees foot
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Recuperer les donnees
+        env:
+          TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Secret FOOTBALL_DATA_TOKEN absent : l'appli affichera les donnees d'exemple."
+            exit 0
+          fi
+          cat > /tmp/donnees.mjs <<'JS'
+          import { writeFileSync } from 'node:fs';
+          const LIGUES = [['FL1', 'Ligue 1'], ['CL', 'Ligue des champions'], ['PL', 'Premier League'], ['PD', 'Liga'], ['SA', 'Serie A'], ['BL1', 'Bundesliga']];
+          const BASE = process.env.API_BASE || 'https://api.football-data.org/v4';
+          const PAUSE = Number(process.env.PAUSE || 6500);
+          const attendre = ms => new Promise(r => setTimeout(r, ms));
+          async function lire(chemin, essai = 1) {
+            await attendre(PAUSE); // limite gratuite : 10 appels par minute
+            const r = await fetch(BASE + chemin, { headers: { 'X-Auth-Token': process.env.TOKEN.trim() } });
+            if (r.ok) return r.json();
+            if ((r.status === 429 || r.status >= 500) && essai < 3) { await attendre(PAUSE * 9); return lire(chemin, essai + 1); }
+            if (r.status === 400 || r.status === 401) throw new Error('Jeton refuse par football-data.org (' + r.status + '). Verifiez le secret FOOTBALL_DATA_TOKEN.');
+            if (r.status === 403 || r.status === 404) return null;
+            throw new Error('football-data.org a repondu ' + r.status + ' pour ' + chemin);
+          }
+          const leagues = [];
+          for (const [code, name] of LIGUES) {
+            const m = await lire('/competitions/' + code + '/matches');
+            const s = await lire('/competitions/' + code + '/standings');
+            if (!m) { console.log('::warning::' + name + ' indisponible avec ce jeton'); continue; }
+            const teams = {};
+            const eq = t => { if (!t?.id) return null; teams[t.id] = [t.shortName || t.name, t.crest || '']; return t.id; };
+            const matches = m.matches.map(x => {
+              // regularTime n'existe que s'il y a eu prolongation : on garde le score a 90 minutes
+              const sc = x.score?.regularTime ?? x.score?.fullTime ?? {};
+              return [x.id, x.utcDate, x.status, x.matchday, x.stage, eq(x.homeTeam), eq(x.awayTeam), sc.home ?? null, sc.away ?? null];
+            });
+            const table = (s?.standings || []).filter(g => g.type === 'TOTAL').map((g, i, tous) => [
+              tous.length > 1 ? (g.group || '').replace('GROUP_', 'Groupe ') : '',
+              g.table.map(r => [r.position, eq(r.team), r.playedGames, r.won, r.draw, r.lost, r.goalsFor, r.goalsAgainst, r.points])
+            ]);
+            leagues.push({ code, name, teams, table, matches });
+            console.log(name + ' : ' + matches.length + ' matchs');
+          }
+          if (!leagues.length) throw new Error('Aucune competition recuperee.');
+          writeFileSync('_site/data.json', JSON.stringify({ updated: new Date().toISOString(), leagues }));
+          JS
+          node /tmp/donnees.mjs
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+      - id: deploiement
+        uses: actions/deploy-pages@v5
