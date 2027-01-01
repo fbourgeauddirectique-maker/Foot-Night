@@ -42,23 +42,16 @@ span.logo{display:grid;place-items:center;border-radius:50%;background:var(--tra
 .heure{grid-row:1/3;grid-column:2;text-align:right}
 .heure b{font:700 21px var(--titre);display:block}
 .pied{grid-column:1/3;font-size:14px;color:var(--doux)}
-.pied b{color:var(--jaune)}
 .live{color:var(--rouge)}
-.bilan{display:flex;gap:28px;margin:16px 0}
-.bilan b{display:block;font:700 44px/1 var(--titre);color:var(--jaune)}
 .bouton{display:block;width:100%;min-height:50px;border:0;border-radius:12px;background:var(--jaune);color:#17251f;font-weight:700;margin:12px 0;text-align:center;text-decoration:none;line-height:50px}
 .second{background:none;color:var(--craie);border:1px solid var(--trait);font-weight:400}
 nav{position:fixed;inset:auto 0 0;background:#081f17;border-top:1px solid var(--trait);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;min-width:0;max-width:140px;min-height:62px;padding:0 1px;background:none;border:0;border-top:3px solid transparent;font-size:12.5px;letter-spacing:-.01em;color:var(--doux)}
+nav button{flex:1;min-width:0;max-width:140px;min-height:62px;padding:0 2px;background:none;border:0;border-top:3px solid transparent;font-size:14px;color:var(--doux)}
 nav [aria-current=page]{color:var(--craie);border-color:var(--jaune);font-weight:600}
 dialog{width:100%;max-width:640px;margin:auto auto 0;border:0;border-radius:20px 20px 0 0;background:var(--carte);color:var(--craie);padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
 dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 4px;padding-right:80px}
 .fermer{position:absolute;right:10px;top:8px;min-height:44px;padding:0 10px;background:none;border:0;color:var(--jaune)}
-.pas{display:flex;align-items:center;gap:10px;margin:12px 0}
-.pas .eq{flex:1}
-.pas button{width:48px;height:48px;border-radius:12px;border:1px solid var(--trait);background:var(--bg);font-size:24px}
-.pas output{width:34px;text-align:center;font:700 34px/1 var(--titre)}
 .forme{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--trait);padding:9px 0}
 .forme i[class]{display:inline-block;width:25px;line-height:25px;text-align:center;border-radius:5px;font-style:normal;font-size:13px;font-weight:700;margin-left:4px;background:var(--trait)}
 .forme .V{background:#c9f0a8;color:#143}.forme .D{background:var(--rouge);color:#310}
@@ -122,7 +115,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem('foot.'+k))??d}catch{return d}};
 const ecrire=(k,v)=>{try{localStorage.setItem('foot.'+k,JSON.stringify(v));return true}catch{return false}};
 const FINI=['FINISHED','AWARDED'],DIRECT=['IN_PLAY','PAUSED'],ANNULE={POSTPONED:'Reporté',CANCELLED:'Annulé',SUSPENDED:'Interrompu'};
-let D,exemple=false,onglet=lire('onglet','classement'),ligue=lire('ligue','FL1'),sens='avenir',nb=20,pronos={};
+let D,exemple=false,onglet=lire('onglet','classement'),ligue=lire('ligue','FL1'),sens='avenir',nb=20;
 
 /* Données d'exemple : clubs et scores inventés */
 function donneesExemple(){
@@ -148,21 +141,13 @@ const equipe=(l,id)=>`<span class="eq">${logo(l,id)}<span>${esc(nom(l,id))}</spa
 const heure=d=>new Date(d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
 const jour=d=>{const s=new Date(d).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
 const ouvert=m=>['TIMED','SCHEDULED'].includes(m[2])&&new Date(m[1])>new Date();
-const points=p=>p.rh==null?null:p.h===p.rh&&p.a===p.ra?3:Math.sign(p.h-p.a)===Math.sign(p.rh-p.ra)?1:0;
 const pts=n=>n+(n>1?' points':' point');
 /* Recherche YouTube du type : résumé Lens Lorient Ligue 1 26/27 */
 const youtube=(l,m)=>{const d=new Date(m[1]),a=d.getFullYear()%100-(d.getMonth()<6?1:0);return 'https://www.youtube.com/results?search_query='+encodeURIComponent(`résumé ${nom(l,m[5])} ${nom(l,m[6])} ${l.name} ${a}/${a+1}`)};
-const clePronos=()=>exemple?'pronosExemple':'pronos';
-
-/* Le résultat est recopié dans le prono : il survit au changement de saison */
-function solder(){let c=false;D.leagues.forEach(l=>l.matches.forEach(m=>{const p=pronos[m[0]];if(!p)return;
-  if(p.d!==m[1]){p.d=m[1];c=true}
-  if(FINI.includes(m[2])&&m[7]!=null&&(p.rh!==m[7]||p.ra!==m[8])){p.rh=m[7];p.ra=m[8];c=true}}));if(c)ecrire(clePronos(),pronos)}
 
 function ligneMatch(l,m){
-  const p=pronos[m[0]],joue=m[7]!=null&&(FINI.includes(m[2])||DIRECT.includes(m[2]));let pied='';
+  const joue=m[7]!=null&&(FINI.includes(m[2])||DIRECT.includes(m[2]));let pied='';
   if(DIRECT.includes(m[2]))pied=`<span class="live">En cours${m[9]?', '+esc(m[9]):', score différé'}</span> `;
-  if(p){const q=points(p);pied+=`Mon prono : <b>${p.h}-${p.a}</b>${q==null?'':', '+pts(q)}`}
   const droite=joue?`<span class="score" style="grid-area:1/2">${m[7]}</span><span class="score" style="grid-area:2/2">${m[8]}</span>`
     :`<span class="heure">${ANNULE[m[2]]?esc(ANNULE[m[2]]):m[2]==='SCHEDULED'?'<span class="doux">Heure à<br>confirmer</span>':`<b>${heure(m[1])}</b>`}</span>`;
   return `<button class="match" data-match="${m[0]}">${equipe(l,m[5])}${droite}<span style="grid-area:2/1;min-width:0">${equipe(l,m[6])}</span>${pied?`<span class="pied">${pied}</span>`:''}</button>`}
@@ -196,22 +181,21 @@ function appliquer(l){const f=frais[l.code];if(!f)return;const lg=CODES.indexOf(
     const v=(e,n)=>e.stats.find(x=>x.name===n)?.value??0,rows=f.cl.map(e=>[v(e,'rank'),+as[e.team.id],v(e,'gamesPlayed'),v(e,'wins'),v(e,'ties'),v(e,'losses'),v(e,'pointsFor'),v(e,'pointsAgainst'),v(e,'points')]).sort((a,b)=>a[0]-b[0]);
     const joues=x=>x.reduce((n,y)=>n+y[2],0);if(rows.every((x,i)=>x[0]>0)&&joues(rows)>=joues(l.table[0][1]))l.table[0][1]=rows}
   evs.forEach(e=>{const m=lireMatch(e,lg),c=e.competitions?.[0]?.competitors||[],q=k=>as[c.find(x=>x.homeAway===k)?.team?.id],h=q('home'),a=q('away');if(!h||!a)return;
-    const x=l.matches.find(x=>x[5]==h&&x[6]==a&&Math.abs(Date.parse(x[1])-m.t)<2592e5);if(!x||FINI.includes(x[2]))return;
+    const x=l.matches.find(x=>x[5]==h&&x[6]==a&&Math.abs(Date.parse(x[1])-m.t)<2592e5);if(!x||(FINI.includes(x[2])&&m.per<=2))return;
     if(m.st===1){x[2]='IN_PLAY';x[7]=m.hs;x[8]=m.as;x[9]=m.txt}
-    else if(m.st===2&&m.per<=2){x[2]='FINISHED';x[7]=m.hs;x[8]=m.as}
+    else if(m.st===2){x[2]='FINISHED';x[7]=m.hs;x[8]=m.as}
     else if(m.st===3)x[2]='POSTPONED'})}
 async function rafraichir(force){
   clearTimeout(fraisTimer);if(document.hidden||exemple||!D||onglet==='direct')return;
   if(!fraisOcc){fraisOcc=true;const n=Date.now(),t0=Math.max(Date.parse(D.updated)-432e5||0,n-5*864e5);
-    /* Le championnat affiché, et ceux où un prono attend son résultat */
-    const ls=D.leagues.filter(l=>CODES.includes(l.code)&&(l===L()||Object.values(pronos).some(p=>p.l===l.code&&p.rh==null&&Date.parse(p.d)<n&&n-Date.parse(p.d)<10*864e5)));
+    const ls=CODES.includes(L().code)?[L()]:[];
     await Promise.all(ls.map(async l=>{const f=frais[l.code]??={jours:{},cl:null,clAt:0,at:0,ko:false},u=COMP[CODES.indexOf(l.code)][0],auj=jourUtc(n),js=[];
       for(let t=t0;jourUtc(t)<auj;t+=864e5)js.push(jourUtc(t));js.push(auj);
       const utiles=js.filter(j=>j===auj||!f.jours[j]||f.jours[j].some(e=>e.competitions?.[0]?.status?.type?.state!=='post'));
       const res=await Promise.allSettled([...utiles.map(async j=>{f.jours[j]=(await lireJson(ESPN+u+'/scoreboard?dates='+j)).events||[]}),
         (async()=>{if(!force&&n-f.clAt<12e4)return;f.cl=((await lireJson(ESPN_CL+u+'/standings')).children||[]).flatMap(c=>c.standings?.entries||[]);f.clAt=n})()]);
       f.ko=res.some(x=>x.status==='rejected');if(res.some(x=>x.status==='fulfilled')&&!f.ko)f.at=Date.now();appliquer(l)}));
-    fraisOcc=false;solder();rendre()}
+    fraisOcc=false;rendre()}
   clearTimeout(fraisTimer);const f=frais[L().code],vif=f&&Object.values(f.jours).flat().some(e=>actif(lireMatch(e,0)));fraisTimer=setTimeout(rafraichir,vif?3e4:f?.ko?6e4:3e5)}
 const actif=m=>m.st===1||(m.st===0&&m.t-Date.now()<3e5&&Date.now()-m.t<108e5);
 async function chargerDirect(){
@@ -240,25 +224,19 @@ const vues={
  matchs(){const l=L(),av=sens==='avenir';
   let ms=l.matches.filter(m=>av?!FINI.includes(m[2])&&m[2]!=='CANCELLED':FINI.includes(m[2])).sort((a,b)=>a[1]<b[1]?-1:1);if(!av)ms.reverse();
   return `<div class="bascule"><button data-sens="avenir" aria-pressed="${av}">À venir</button><button data-sens="passe" aria-pressed="${!av}">Résultats</button></div>`+(ms.length?parJour(l,ms.slice(0,nb)):'<p>Aucun match pour le moment.</p>')+(ms.length>nb?'<button class="bouton second" data-plus>Voir plus de matchs</button>':'')},
- pronos(){const l=L(),tous=Object.values(pronos),f=tous.filter(p=>points(p)!=null),tot=f.reduce((s,p)=>s+points(p),0),ex=f.filter(p=>points(p)===3).length;
-  const lim=Date.now()+10*864e5,ms=l.matches.filter(m=>ouvert(m)&&m[5]&&m[6]&&new Date(m[1])<lim).sort((a,b)=>a[1]<b[1]?-1:1);
-  const hist=tous.filter(p=>p.l===l.code&&(points(p)!=null||new Date(p.d)<=new Date())).sort((a,b)=>a.d<b.d?1:-1);
-  return `<div class="bilan"><div><b>${tot}</b>${tot>1?'points':'point'}</div><div><b>${ex}</b>${ex>1?'scores exacts':'score exact'}</div><div><b>${f.length}</b>${f.length>1?'matchs joués':'match joué'}</div></div><p class="doux">Toutes compétitions. Score exact : 3 points. Bon résultat : 1 point. Seul le temps réglementaire compte.</p>`
-   +(ms.length?parJour(l,ms):'<h2>À pronostiquer</h2><p>Aucun match dans les 10 prochains jours. Choisissez une autre compétition.</p>')
-   +(hist.length?`<h2>Mes pronos passés</h2>${hist.map(p=>{const q=points(p);return `<div class="forme"><span>${esc(p.nh)} – ${esc(p.na)}<br><span class="doux">Prono ${p.h}-${p.a}${q==null?', résultat en attente':`, résultat ${p.rh}-${p.ra}`}</span></span><b>${q==null?'':'+'+q}</b></div>`}).join('')}`:'')},
  resumes(){const l=L(),ms=l.matches.filter(m=>FINI.includes(m[2])&&m[7]!=null&&m[5]&&m[6]).sort((a,b)=>a[1]<b[1]?1:-1);let h='<p class="doux">Les scores sont masqués ici, mais YouTube peut les révéler dans ses titres et ses images.</p>',j='';
   ms.slice(0,nb).forEach(m=>{const k=jour(m[1]);if(k!==j){h+=`<h2>${k}</h2>`;j=k}h+=`<a class="match video" href="${esc(youtube(l,m))}" target="_blank" rel="noopener">${equipe(l,m[5])}<span class="voir">Voir le<br>résumé</span><span style="grid-area:2/1;min-width:0">${equipe(l,m[6])}</span></a>`});
   return h+(ms.length?'':'<p>Aucun match terminé pour le moment.</p>')+(ms.length>nb?'<button class="bouton second" data-plus>Voir plus de matchs</button>':'')}
 };
 const CODES=['FL1','CL','PL','PD','SA','BL1'];
-const NOMS={direct:'Direct',classement:'Classements',matchs:'Matchs',pronos:'Mes pronos',resumes:'Résumés'};
+const NOMS={direct:'Direct',classement:'Classements',matchs:'Matchs',resumes:'Résumés'};
 function rendre(){
   const di=onglet==='direct';document.body.className=di?'':'pays f'+CODES.indexOf(L().code);document.querySelector('meta[name=theme-color]').content=di?'#0c2a20':'#0a0e14';$('titre').textContent=di?NOMS.direct:L().name;$('sous').textContent=di?'':NOMS[onglet];$('ligues').style.display=di?'none':'';$('avis').style.display=di?'none':'';
   const fr=frais[L().code]?.at,msg=di?(dirVu?'Scores de '+heure(dirVu)+', toutes les 30 s en match':'Chargement des scores…'):fr?'Scores et classement de '+heure(fr):D.updated?`Données du ${new Date(D.updated).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${heure(D.updated)}`:'';
   $('maj').innerHTML=`<span>${msg}</span><button class="rafr" data-rafr>Actualiser</button>`;
   const defil=$('ligues').scrollLeft;$('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}"><i class="puce f${CODES.indexOf(l.code)}"></i>${esc(l.name)}</button>`).join('');
   $('ligues').scrollLeft=defil;
-  $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v.replace('Mes p','P')}</button>`).join('');
+  $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v}</button>`).join('');
   $('vue').innerHTML=vues[onglet]();
 }
 
@@ -266,13 +244,10 @@ function resultat(m,id){const d=m[5]==id?m[7]-m[8]:m[8]-m[7];return d>0?'V':d?'D
 function derniers(l,id){return l.matches.filter(m=>FINI.includes(m[2])&&m[7]!=null&&(m[5]==id||m[6]==id)).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,5)}
 function forme(l,id){const r=l.table.flatMap(t=>t[1]).find(r=>r[1]==id),d=derniers(l,id).reverse();
   return `<div class="forme"><span>${esc(nom(l,id))}<br><span class="doux">${r?`${r[0]}${r[0]===1?'er':'e'}, ${pts(r[8])}`:'Non classé'}</span></span><span style="white-space:nowrap">${d.map(m=>{const x=resultat(m,id);return `<i class="${x}">${x}</i>`}).join('')||'<span class="doux">Pas de match</span>'}</span></div>`}
-let courant=null;
 function ouvrir(h){$('fiche').innerHTML='<button class="fermer" data-fermer>Fermer</button>'+h;if(!$('fiche').open)$('fiche').showModal();$('fiche').scrollTop=0}
-function ficheMatch(id){const l=L(),m=l.matches.find(m=>m[0]==id);if(!m)return;const p=pronos[id];courant={l,m,h:p?.h??0,a:p?.a??0};
-  const pas=(c,t)=>`<div class="pas">${equipe(l,t)}<button data-pas="${c}-" aria-label="Un but de moins, ${esc(nom(l,t))}">−</button><output id="o${c}">${courant[c]}</output><button data-pas="${c}+" aria-label="Un but de plus, ${esc(nom(l,t))}">+</button></div>`;
+function ficheMatch(id){const l=L(),m=l.matches.find(m=>m[0]==id);if(!m)return;
   const sc=m[7]!=null&&!ouvert(m)?`<p style="font:700 40px var(--titre)">${m[7]} – ${m[8]}</p>${FINI.includes(m[2])?`<a class="bouton" href="${esc(youtube(l,m))}" target="_blank" rel="noopener">Voir le résumé sur YouTube</a>`:''}`:'';
   ouvrir(`<h2>${esc(nom(l,m[5]))} – ${esc(nom(l,m[6]))}</h2><p class="doux">${jour(m[1])}${m[2]==='SCHEDULED'?'':' à '+heure(m[1])}${m[3]?`, journée ${m[3]}`:''}</p>${sc}`
-   +(ouvert(m)&&m[5]&&m[6]?pas('h',m[5])+pas('a',m[6])+`<button class="bouton" data-valider>${p?'Modifier mon prono':'Enregistrer mon prono'}</button>${p?'<button class="bouton second" data-effacer>Effacer ce prono</button>':''}<p id="err" role="alert"></p>`:p?`<p>Mon prono : <b>${p.h}-${p.a}</b>${points(p)==null?'':', '+pts(points(p))}</p>`:'')
    +(m[5]&&m[6]?`<h2 style="margin-top:14px">Les 5 derniers matchs</h2>${forme(l,m[5])}${forme(l,m[6])}<p class="doux">Dans cette compétition, le plus récent à droite.</p>`:''))}
 function ficheEquipe(id){const l=L(),pro=l.matches.filter(m=>ouvert(m)&&(m[5]==id||m[6]==id)).sort((a,b)=>a[1]<b[1]?-1:1).slice(0,3),r=l.table.flatMap(t=>t[1]).find(r=>r[1]==id);
   const li=m=>`<div class="forme"><span>${esc(nom(l,m[5]))} – ${esc(nom(l,m[6]))}<br><span class="doux">${jour(m[1])}</span></span><b>${m[7]!=null?m[7]+'-'+m[8]:m[2]==='SCHEDULED'?'':heure(m[1])}</b></div>`;
@@ -289,13 +264,6 @@ document.addEventListener('click',e=>{
   else if(d.match)ficheMatch(d.match)
   else if(d.equipe)ficheEquipe(d.equipe)
   else if('fermer' in d)$('fiche').close()
-  else if(d.pas){const c=d.pas[0];courant[c]=Math.max(0,Math.min(15,courant[c]+(d.pas[1]==='+'?1:-1)));$('o'+c).textContent=courant[c]}
-  else if('valider' in d){const{l,m,h,a}=courant;
-    if(!ouvert(m)){$('err').textContent='Le match a commencé, le prono est fermé.';return}
-    pronos[m[0]]={h,a,l:l.code,d:m[1],nh:nom(l,m[5]),na:nom(l,m[6])};
-    if(!ecrire(clePronos(),pronos)){$('err').textContent='Enregistrement impossible. Vérifiez que Safari n’est pas en navigation privée.';return}
-    $('fiche').close();rendre()}
-  else if('effacer' in d){delete pronos[courant.m[0]];ecrire(clePronos(),pronos);$('fiche').close();rendre()}
 });
 
 try{localStorage.removeItem('foot.widget')}catch{}
@@ -306,7 +274,7 @@ async function charger(){
   catch(x){const c=lire('cache',null);
     if(c){D=c;exemple=false;avis='Pas de connexion aux données. Voici les dernières enregistrées.'}
     else{D=donneesExemple();exemple=true;avis=x==='absent'||location.protocol!=='https:'?'Données d’exemple : clubs et scores inventés. Les vraies données arriveront une fois le jeton ajouté dans GitHub.':'Données momentanément indisponibles. Clubs et scores affichés sont inventés.'}}
-  pronos=lire(clePronos(),{});if(!exemple)D.leagues.forEach(appliquer);solder();
+  if(!exemple)D.leagues.forEach(appliquer);
   $('avis').innerHTML=avis?`<p class="avis">${avis}</p>`:'';rendre();
 }
 document.addEventListener('visibilitychange',()=>{chargerDirect();rafraichir();if(!document.hidden&&Date.now()-charge>6e5&&!$('fiche').open)charger().then(()=>rafraichir())});
