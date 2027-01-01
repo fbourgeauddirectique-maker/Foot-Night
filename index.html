@@ -106,6 +106,8 @@ body.pays{background:#0a0e14;--carte:#1a2029;--trait:#ffffff3d;--doux:#c9d0d9;--
 .f3{--g:180deg,#b3122a 0 24%,#ffc81f 38% 62%,#b3122a 78%}
 .f4{--g:90deg,#0b6b3a 0 54%,#fff 65% 71%,#c4162a 84%}
 .f5{--g:180deg,#141414 0 24%,#c4162a 38% 62%,#ffc81f 82%}
+#maj{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.rafr{flex:none;min-height:36px;padding:0 13px;border:1px solid var(--trait);border-radius:18px;background:var(--carte);color:var(--craie);font-size:14px}
 </style>
 </head>
 <body>
@@ -159,7 +161,7 @@ function solder(){let c=false;D.leagues.forEach(l=>l.matches.forEach(m=>{const p
 
 function ligneMatch(l,m){
   const p=pronos[m[0]],joue=m[7]!=null&&(FINI.includes(m[2])||DIRECT.includes(m[2]));let pied='';
-  if(DIRECT.includes(m[2]))pied='<span class="live">En cours, score différé</span> ';
+  if(DIRECT.includes(m[2]))pied=`<span class="live">En cours${m[9]?', '+esc(m[9]):', score différé'}</span> `;
   if(p){const q=points(p);pied+=`Mon prono : <b>${p.h}-${p.a}</b>${q==null?'':', '+pts(q)}`}
   const droite=joue?`<span class="score" style="grid-area:1/2">${m[7]}</span><span class="score" style="grid-area:2/2">${m[8]}</span>`
     :`<span class="heure">${ANNULE[m[2]]?esc(ANNULE[m[2]]):m[2]==='SCHEDULED'?'<span class="doux">Heure à<br>confirmer</span>':`<b>${heure(m[1])}</b>`}</span>`;
@@ -174,6 +176,43 @@ function lireMatch(e,lg){const c=e.competitions?.[0]||{},s=c.status||e.status||{
   return {id:e.id,lg,t:Date.parse(e.date),st,min:mn[0]||0,per:s.period||0,h:n(h),a:n(a),hs:+h.score||0,as:+a.score||0,
     txt:/HALFTIME/.test(y.name)?'Mi-temps':s.period===5?'Tirs au but':mn.length>1?mn[0]+'+'+mn[1]+'e minute':(mn[0]||0)+'e minute',
     g:(c.details||[]).filter(d=>d.scoringPlay&&!d.shootout).map(d=>({m:parseInt(d.clock?.displayValue)||0,m2:String(d.clock?.displayValue||'').replace(/'/g,''),x:String(d.team?.id)===String(h.team?.id)?0:1,q:(d.athletesInvolved?.[0]?.displayName||'But')+(d.ownGoal?' (csc)':d.penaltyKick?' (pen.)':'')}))}}
+/* Données fraîches : data.json sert de base (calendrier), ESPN la complète (scores, classement) sans attendre GitHub */
+const ESPN_CL='https://site.api.espn.com/apis/v2/sports/soccer/';
+const SYN={barca:'barcelona',atleti:'atletico',hsv:'hamburg',koln:'cologne',mgladbach:'gladbach',praha:'prague',shaktar:'shakhtar',nottingham:'nottm',tottenham:'spurs',united:'utd'};
+const MOTS_VIDES=new Set(['fc','sc','ac','as','rc','fk','sl','sco','pae','real','de','1','1907','cp','afc','olympique','stade','city','club']);
+const mots=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').toLowerCase().replace(/['’.]/g,'').split(/[^a-z0-9]+/).filter(Boolean).map(w=>SYN[w]||w);
+function ressemble(nomFd,t){const c=x=>mots(x).join(' '),a=c(nomFd);if(a===c(t.shortDisplayName)||a===c(t.displayName))return 9;
+  const u=mots(nomFd).filter(w=>!MOTS_VIDES.has(w)),v=new Set([...mots(t.shortDisplayName),...mots(t.displayName)].filter(w=>!MOTS_VIDES.has(w)));return u.length?u.filter(w=>v.has(w)).length/u.length:0}
+/* Chaque équipe ESPN trouve la sienne dans data.json : meilleures ressemblances d'abord, sans doublon */
+function associer(l,eqs){const p=[],o={},pris=new Set();for(const t of eqs)for(const id in l.teams){const n=ressemble(l.teams[id][0],t);if(n>=.5)p.push([n,t.id,id])}
+  p.sort((a,b)=>b[0]-a[0]).forEach(([,e,id])=>{if(!o[e]&&!pris.has(id)){o[e]=id;pris.add(id)}});return o}
+const frais={};let fraisTimer=0,fraisOcc=false;
+const jourUtc=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+const lireJson=async u=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw r.status;return await r.json()}finally{clearTimeout(z)}};
+function appliquer(l){const f=frais[l.code];if(!f)return;const lg=CODES.indexOf(l.code);
+  const eqs=new Map();(f.cl||[]).forEach(e=>eqs.set(e.team.id,e.team));const evs=Object.values(f.jours).flat();evs.forEach(e=>e.competitions?.[0]?.competitors?.forEach(c=>{if(c.team&&!eqs.has(c.team.id))eqs.set(c.team.id,c.team)}));
+  const as=associer(l,[...eqs.values()]);
+  if(f.cl?.length&&l.table.length===1&&f.cl.length===l.table[0][1].length&&f.cl.every(e=>as[e.team.id])){
+    const v=(e,n)=>e.stats.find(x=>x.name===n)?.value??0,rows=f.cl.map(e=>[v(e,'rank'),+as[e.team.id],v(e,'gamesPlayed'),v(e,'wins'),v(e,'ties'),v(e,'losses'),v(e,'pointsFor'),v(e,'pointsAgainst'),v(e,'points')]).sort((a,b)=>a[0]-b[0]);
+    const joues=x=>x.reduce((n,y)=>n+y[2],0);if(rows.every((x,i)=>x[0]>0)&&joues(rows)>=joues(l.table[0][1]))l.table[0][1]=rows}
+  evs.forEach(e=>{const m=lireMatch(e,lg),c=e.competitions?.[0]?.competitors||[],q=k=>as[c.find(x=>x.homeAway===k)?.team?.id],h=q('home'),a=q('away');if(!h||!a)return;
+    const x=l.matches.find(x=>x[5]==h&&x[6]==a&&Math.abs(Date.parse(x[1])-m.t)<2592e5);if(!x||FINI.includes(x[2]))return;
+    if(m.st===1){x[2]='IN_PLAY';x[7]=m.hs;x[8]=m.as;x[9]=m.txt}
+    else if(m.st===2&&m.per<=2){x[2]='FINISHED';x[7]=m.hs;x[8]=m.as}
+    else if(m.st===3)x[2]='POSTPONED'})}
+async function rafraichir(force){
+  clearTimeout(fraisTimer);if(document.hidden||exemple||!D||onglet==='direct')return;
+  if(!fraisOcc){fraisOcc=true;const n=Date.now(),t0=Math.max(Date.parse(D.updated)-432e5||0,n-5*864e5);
+    /* Le championnat affiché, et ceux où un prono attend son résultat */
+    const ls=D.leagues.filter(l=>CODES.includes(l.code)&&(l===L()||Object.values(pronos).some(p=>p.l===l.code&&p.rh==null&&Date.parse(p.d)<n&&n-Date.parse(p.d)<10*864e5)));
+    await Promise.all(ls.map(async l=>{const f=frais[l.code]??={jours:{},cl:null,clAt:0,at:0,ko:false},u=COMP[CODES.indexOf(l.code)][0],auj=jourUtc(n),js=[];
+      for(let t=t0;jourUtc(t)<auj;t+=864e5)js.push(jourUtc(t));js.push(auj);
+      const utiles=js.filter(j=>j===auj||!f.jours[j]||f.jours[j].some(e=>e.competitions?.[0]?.status?.type?.state!=='post'));
+      const res=await Promise.allSettled([...utiles.map(async j=>{f.jours[j]=(await lireJson(ESPN+u+'/scoreboard?dates='+j)).events||[]}),
+        (async()=>{if(!force&&n-f.clAt<12e4)return;f.cl=((await lireJson(ESPN_CL+u+'/standings')).children||[]).flatMap(c=>c.standings?.entries||[]);f.clAt=n})()]);
+      f.ko=res.some(x=>x.status==='rejected');if(res.some(x=>x.status==='fulfilled')&&!f.ko)f.at=Date.now();appliquer(l)}));
+    fraisOcc=false;solder();rendre()}
+  clearTimeout(fraisTimer);const f=frais[L().code],vif=f&&Object.values(f.jours).flat().some(e=>actif(lireMatch(e,0)));fraisTimer=setTimeout(rafraichir,vif?3e4:f?.ko?6e4:3e5)}
 const actif=m=>m.st===1||(m.st===0&&m.t-Date.now()<3e5&&Date.now()-m.t<108e5);
 async function chargerDirect(){
   clearTimeout(minuteur);if(document.hidden||onglet!=='direct')return;
@@ -182,7 +221,7 @@ async function chargerDirect(){
     const res=await Promise.allSettled(l.map(async i=>{const c=new AbortController(),z=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(ESPN+COMP[i][0]+'/scoreboard',{signal:c.signal,cache:'no-store'});if(!r.ok)throw r.status;dir[i]=((await r.json()).events||[]).map(e=>lireMatch(e,i))}finally{clearTimeout(z)}}));
     dirErr=res.some(r=>r.status==='rejected');if(tout&&res.some(r=>r.status==='fulfilled'))dirAt=Date.now();if(res.some(r=>r.status==='fulfilled'))dirVu=Date.now();
     dirOcc=false;if(onglet==='direct')rendre()}
-  clearTimeout(minuteur);minuteur=setTimeout(chargerDirect,dirErr||Object.values(dir).flat().some(actif)?6e4:3e5)}
+  clearTimeout(minuteur);minuteur=setTimeout(chargerDirect,dirErr||Object.values(dir).flat().some(actif)?3e4:3e5)}
 let dirVu=0;
 function terrain(m){const fin=m.per>2||m.min>105?120:90,p=m.st===2?1:m.txt==='Mi-temps'?45/fin:Math.min(m.min/fin,1),l='fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.2"';
   return `<svg viewBox="0 0 320 44" role="img" aria-label="Terrain : chaque but est placé à sa minute"><rect width="320" height="44" fill="#146b49"/><rect width="${320*p}" height="44" fill="#25946a"/><path d="M160 0V44M-1 10H18V34H-1M321 10H302V34H321" ${l}/><circle cx="160" cy="22" r="10" ${l}/>${m.g.map(b=>`<circle cx="${Math.max(8,Math.min(312,b.m/fin*320))}" cy="${b.x?32:12}" r="5.5" fill="${b.x?'#ffd93b':'#f2f7f1'}"/>`).join('')}</svg>`}
@@ -215,8 +254,10 @@ const CODES=['FL1','CL','PL','PD','SA','BL1'];
 const NOMS={direct:'Direct',classement:'Classements',matchs:'Matchs',pronos:'Mes pronos',resumes:'Résumés'};
 function rendre(){
   const di=onglet==='direct';document.body.className=di?'':'pays f'+CODES.indexOf(L().code);document.querySelector('meta[name=theme-color]').content=di?'#0c2a20':'#0a0e14';$('titre').textContent=di?NOMS.direct:L().name;$('sous').textContent=di?'':NOMS[onglet];$('ligues').style.display=di?'none':'';$('avis').style.display=di?'none':'';
-  $('maj').textContent=di?(dirVu?'Actualisé à '+heure(dirVu)+', chaque minute en match':''):D.updated?`Mis à jour ${jour(D.updated).toLowerCase()} à ${heure(D.updated)}`:'';
-  $('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}"><i class="puce f${CODES.indexOf(l.code)}"></i>${esc(l.name)}</button>`).join('');
+  const fr=frais[L().code]?.at,msg=di?(dirVu?'Scores de '+heure(dirVu)+', toutes les 30 s en match':'Chargement des scores…'):fr?'Scores et classement de '+heure(fr):D.updated?`Données du ${new Date(D.updated).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} à ${heure(D.updated)}`:'';
+  $('maj').innerHTML=`<span>${msg}</span><button class="rafr" data-rafr>Actualiser</button>`;
+  const defil=$('ligues').scrollLeft;$('ligues').innerHTML=D.leagues.map(l=>`<button data-ligue="${esc(l.code)}" aria-pressed="${l===L()}"><i class="puce f${CODES.indexOf(l.code)}"></i>${esc(l.name)}</button>`).join('');
+  $('ligues').scrollLeft=defil;
   $('nav').innerHTML=Object.entries(NOMS).map(([k,v])=>`<button data-onglet="${k}" ${k===onglet?'aria-current="page"':''}>${v.replace('Mes p','P')}</button>`).join('');
   $('vue').innerHTML=vues[onglet]();
 }
@@ -240,8 +281,9 @@ function ficheEquipe(id){const l=L(),pro=l.matches.filter(m=>ouvert(m)&&(m[5]==i
 document.addEventListener('click',e=>{
   if(e.target===$('fiche'))return $('fiche').close();
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.onglet){onglet=d.onglet;nb=20;ecrire('onglet',onglet);rendre();scrollTo(0,0);chargerDirect()}
-  else if(d.ligue){ligue=d.ligue;nb=20;ecrire('ligue',ligue);const x=$('ligues').scrollLeft;rendre();$('ligues').scrollLeft=x}
+  if(d.onglet){onglet=d.onglet;nb=20;ecrire('onglet',onglet);rendre();scrollTo(0,0);chargerDirect();rafraichir()}
+  else if('rafr' in d){b.textContent='Actualisation…';if(onglet==='direct'){dirAt=0;chargerDirect()}else charger().then(()=>rafraichir(true))}
+  else if(d.ligue){ligue=d.ligue;nb=20;ecrire('ligue',ligue);rendre();rafraichir()}
   else if(d.sens){sens=d.sens;nb=20;rendre()}
   else if('plus' in d){nb+=20;rendre()}
   else if(d.match)ficheMatch(d.match)
@@ -264,14 +306,14 @@ async function charger(){
   catch(x){const c=lire('cache',null);
     if(c){D=c;exemple=false;avis='Pas de connexion aux données. Voici les dernières enregistrées.'}
     else{D=donneesExemple();exemple=true;avis=x==='absent'||location.protocol!=='https:'?'Données d’exemple : clubs et scores inventés. Les vraies données arriveront une fois le jeton ajouté dans GitHub.':'Données momentanément indisponibles. Clubs et scores affichés sont inventés.'}}
-  pronos=lire(clePronos(),{});solder();
+  pronos=lire(clePronos(),{});if(!exemple)D.leagues.forEach(appliquer);solder();
   $('avis').innerHTML=avis?`<p class="avis">${avis}</p>`:'';rendre();
 }
-document.addEventListener('visibilitychange',()=>{chargerDirect();if(!document.hidden&&Date.now()-charge>6e5&&!$('fiche').open)charger()});
+document.addEventListener('visibilitychange',()=>{chargerDirect();rafraichir();if(!document.hidden&&Date.now()-charge>6e5&&!$('fiche').open)charger().then(()=>rafraichir())});
 if(!NOMS[onglet])onglet='classement';
 if(location.hash==='#direct')onglet='direct';
 addEventListener('hashchange',()=>{if(location.hash==='#direct'){onglet='direct';rendre();chargerDirect()}});
-charger().then(chargerDirect);
+charger().then(()=>{chargerDirect();rafraichir()});
 </script>
 </body>
 </html>
